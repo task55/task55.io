@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sign in - TASK55</title>
+    <meta name="description" content="Sign in with your TASK55 account" />
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles.css" />
+</head>
+
+<body>
+    <div class="page">
+        <header class="header">
+            <div class="brand">
+                <img src="assets/logo.svg" alt="TASK55 Logo" title="TASK55" class="logo" />
+                <span class="brand-name">TASK55</span>
+            </div>
+        </header>
+
+        <main class="main">
+            <section class="card">
+                <h1 class="title">Sign in</h1>
+                <p class="subtitle">Enter your email and password to access your account.</p>
+
+                <form class="form" id="signinForm" method="post" action="signin.php" novalidate>
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="you@example.com" required
+                            autocomplete="email" />
+                        <small class="error" data-for="email"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="input-with-action">
+                            <input type="password" id="password" name="password" placeholder="••••••••" minlength="6"
+                                required autocomplete="current-password" />
+                            <button type="button" class="action" aria-label="Toggle password visibility"
+                                onclick="togglePassword('password', this)">Show</button>
+                        </div>
+                        <small class="error" data-for="password"></small>
+                    </div>
+
+                    <div class="field checkbox">
+                        <input type="checkbox" id="remember" name="remember" />
+                        <label for="remember">Remember me</label>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">Sign in now</button>
+
+                    <p class="alt-action">Don't have an account? <a href="./index.html" class="link">Create account</a>
+                    </p>
+                </form>
+
+                <div id="signinResult" role="status" aria-live="polite" style="margin-top:12px"></div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <small>© <span id="year"></span> TASK55. All rights reserved.</small>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        function togglePassword(id, btn) {
+            const input = document.getElementById(id);
+            if (!input) return;
+            const isPwd = input.type === 'password';
+            input.type = isPwd ? 'text' : 'password';
+            btn.textContent = isPwd ? 'Hide' : 'Show';
+        }
+
+        function setError(name, msg) {
+            const el = document.querySelector(`.error[data-for="${name}"]`);
+            if (el) el.textContent = msg || '';
+        }
+
+        const form = document.getElementById('signinForm');
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            // reset errors and status
+            setError('email', '');
+            setError('password', '');
+            const statusEl = document.getElementById('signinResult');
+            statusEl.textContent = '';
+
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+            let valid = true;
+
+            if (!email.value || !email.checkValidity()) {
+                setError('email', 'Please enter a valid email address.');
+                valid = false;
+            }
+            if (!password.value || password.value.length < 6) {
+                setError('password', 'Password must be at least 6 characters.');
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            // Submit via fetch to signin.php and handle JSON response (expected { success: boolean, error?: string })
+            const formData = new FormData(form);
+            fetch(form.action || 'signin.php', { method: 'POST', body: formData })
+                .then(resp => {
+                    // try parse JSON, otherwise treat as failure
+                    return resp.json().catch(() => ({ success: false, error: 'Invalid server response' }));
+                })
+                .then(json => {
+                    if (json && json.success) {
+                        statusEl.textContent = 'Signed in — redirecting...';
+                        statusEl.style.color = '#064e3b';
+                        // redirect to dashboard or homepage (change as needed)
+                        setTimeout(() => window.location.href = './dashboard.html', 800);
+                    } else {
+                        const err = (json && json.error) ? json.error : 'Sign-in failed. Check your credentials.';
+                        statusEl.textContent = err;
+                        statusEl.style.color = '#b91c1c';
+                    }
+                })
+                .catch(() => {
+                    statusEl.textContent = 'Network or server error.';
+                    statusEl.style.color = '#b91c1c';
+                });
+        });
+    </script>
+</body>
+
+</html>

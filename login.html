@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASK55 — Login & Register</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles.css" />
+    <style>
+        /* small helpers to ensure important layout rules apply */
+        .form-container {
+            max-width: 420px;
+            margin: 1rem auto;
+        }
+
+        .floating-title {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class='floating-title'>TASK55</div>
+    <div class="form-container">
+        <img src="/png/name-e2d49d1a.png" alt="TASK55 Header" title="TASK55"
+            style="width:100%;object-fit:cover;margin-bottom:1rem;" />
+        <div class="form-toggle">
+            <button id="showLogin" class="active" type="button">Login</button>
+            <button id="showRegister" type="button">Register</button>
+        </div>
+
+        <!-- Login: email + password only -->
+        <form id="loginForm" autocomplete="off">
+            <h2 style="text-align:center; margin-bottom:1.5rem;">Login</h2>
+            <div class="error-message" id="errorMsg">Invalid email or password.</div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required minlength="6">
+            </div>
+            <div class="form-group">
+                <input type="checkbox" id="remember" name="remember">
+                <label for="remember">Remember Me</label>
+            </div>
+            <button type="submit" class="submit-btn">Login</button>
+            <div class="switch-link">Don't have an account?<span id="toRegister"> Register</span></div>
+        </form>
+
+        <!-- Register: email + password only -->
+        <form id="registerForm" style="display:none;" autocomplete="off">
+            <h2 style="text-align:center; margin-bottom:1.5rem;">Register</h2>
+            <div class="form-group">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" name="regEmail" placeholder="you@example.com" required>
+                <div class="error-message" id="regEmailError">Please enter a valid email</div>
+            </div>
+            <div class="form-group">
+                <label for="regPassword">Password</label>
+                <div class="password-field">
+                    <input type="password" id="regPassword" name="regPassword" placeholder="Enter your password"
+                        required minlength="6">
+                    <span class="password-toggle" onclick="togglePassword('regPassword')">👁️</span>
+                </div>
+            </div>
+            <button type="submit" class="submit-btn">Register</button>
+            <div class="switch-link">Already have an account?<span id="toLogin"> Sign in now</span></div>
+        </form>
+    </div>
+    <script>
+
+
+        // Password toggle
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        // Toggle between forms
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const showLoginBtn = document.getElementById('showLogin');
+        const showRegisterBtn = document.getElementById('showRegister');
+        const toRegister = document.getElementById('toRegister');
+        const toLogin = document.getElementById('toLogin');
+
+        function showLogin() {
+            loginForm.style.display = '';
+            registerForm.style.display = 'none';
+            showLoginBtn.classList.add('active');
+            showRegisterBtn.classList.remove('active');
+        }
+        function showRegister() {
+            loginForm.style.display = 'none';
+            registerForm.style.display = '';
+            showLoginBtn.classList.remove('active');
+            showRegisterBtn.classList.add('active');
+        }
+        showLoginBtn.onclick = showLogin;
+        showRegisterBtn.onclick = showRegister;
+        toRegister.onclick = showRegister;
+        toLogin.onclick = showLogin;
+
+        // Login form validation
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            // minimal demo validation
+            if (email && password.length >= 6) {
+                alert('Login successful (demo)!');
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        });
+
+        // Registration form validation (email + password only)
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                document.getElementById('regEmailError').style.display = 'block';
+                return;
+            }
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+            // send registration to server here
+            alert('Registration successful (demo)!');
+        });
+    </script>
+    <footer class="footer" style="text-align:center;margin-top:20px;color:var(--muted);">
+        <small>© <span id="year"></span> TASK55. All rights reserved.</small>
+    </footer>
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+
+</html>
